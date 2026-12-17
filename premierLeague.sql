@@ -26,15 +26,22 @@ CREATE TABLE sponsor_liga(
 CREATE TABLE equipo(
     ID_equipo INT PRIMARY KEY AUTO_INCREMENT,
     nombre VARCHAR(50),
-    aficionados_cantidad INT NOT NULL,
-    ID_codigo_postal VARCHAR(10) NOT NULL,
-    FOREIGN KEY(ID_codigo_postal) REFERENCES CP(ID_codigo_postal)
+    aficionados_cantidad INT NOT NULL
 );
 
 CREATE TABLE lesion (
     ID_lesion INT PRIMARY KEY,
     fecha DATETIME NOT NULL,
     duracion INT
+);
+
+CREATE TABLE jugador (
+    ID_jugador INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    edad INT NOT NULL,
+    nacionalidad VARCHAR(50) NOT NULL,
+    ID_equipo INT NOT NULL,
+    FOREIGN KEY(ID_equipo) REFERENCES equipo(ID_equipo)
 );
 
 CREATE TABLE jugador_lesion(
@@ -78,7 +85,10 @@ CREATE TABLE transferencia(
     FOREIGN KEY(ID_equipo) REFERENCES equipo(ID_equipo)
 );
 
-
+CREATE TABLE arbitro(
+    ID_arbitro INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(25)
+);
 
 CREATE TABLE alineacion(
     ID_alineacion INT PRIMARY KEY AUTO_INCREMENT
@@ -90,9 +100,9 @@ CREATE TABLE alineacion_jugador(
     PRIMARY KEY(ID_jugador, ID_alineacion),
     posicion VARCHAR(20) NOT NULL,
     titular BOOLEAN NOT NULL,
-    FOREIGN KEY(ID_jugador) jugador(ID_jugador),
-    FOREIGN KEY(ID_alineacion) alineacion(ID_alineacion)
-)
+    FOREIGN KEY(ID_jugador) REFERENCES jugador(ID_jugador),
+    FOREIGN KEY(ID_alineacion) REFERENCES alineacion(ID_alineacion)
+);
 
 CREATE TABLE estadisticas_partido_equipo(
     ID_estadisticas_partido_equipo INT PRIMARY KEY AUTO_INCREMENT,
@@ -101,6 +111,31 @@ CREATE TABLE estadisticas_partido_equipo(
     FOREIGN KEY(ID_equipo) REFERENCES equipo(ID_equipo),
     FOREIGN KEY(ID_alineacion) REFERENCES alineacion(ID_alineacion)
 );
+
+CREATE TABLE estadisticas_partido_jugador(
+    ID_estadisticas_partido_jugador INT PRIMARY KEY AUTO_INCREMENT,
+    ID_jugador INT NOT NULL,
+    ID_estadisticas_partido_equipo INT NOT NULL,
+    tiempo_jugado INT NOT NULL,
+    FOREIGN KEY(ID_jugador) REFERENCES jugador(ID_jugador),
+    FOREIGN KEY(ID_estadisticas_partido_equipo) REFERENCES estadisticas_partido_equipo(ID_estadisticas_partido_equipo)
+);
+
+
+CREATE TABLE partido(
+    ID_partido INT PRIMARY KEY AUTO_INCREMENT,
+    ID_liga INT NOT NULL,
+    fecha DATETIME,
+    ID_arbitro INT NOT NULL,
+    ID_estadistica_equipoA INT NOT NULL,
+    ID_estadistica_equipoB INT NOT NULL,
+    FOREIGN KEY(ID_arbitro) REFERENCES arbitro(ID_arbitro),
+    FOREIGN KEY(ID_liga) REFERENCES liga(ID_liga),
+    FOREIGN KEY(ID_estadistica_equipoA) REFERENCES estadisticas_partido_equipo(ID_estadisticas_partido_equipo),
+    FOREIGN KEY(ID_estadistica_equipoB) REFERENCES estadisticas_partido_equipo(ID_estadisticas_partido_equipo)
+);
+
+
 
 /*
 
@@ -119,28 +154,20 @@ CREATE TABLE EstadisticasPartidoEquipo(
 );
 */
 
-CREATE TABLE arbitro(
-    ID_arbitro INT PRIMARY KEY AUTO_INCREMENT,
-    nombre VARCHAR(25)
-);
 
-CREATE TABLE partido(
-    ID_partido INT PRIMARY KEY AUTO_INCREMENT,
-    ID_liga INT NOT NULL,
-    fecha DATETIME,
-    ID_arbitro INT NOT NULL,
-    ID_estadistica_equipoA INT NOT NULL,
-    ID_estadistica_equipoB INT NOT NULL,
-    FOREIGN KEY(ID_arbitro) REFERENCES arbitro(ID_arbitro),
-    FOREIGN KEY(ID_liga) REFERENCES liga(ID_liga),
-    FOREIGN KEY(ID_estadistica_equipoA) REFERENCES estadisticas_partido_equipo(ID_estadisticas_partido_equipo),
-    FOREIGN KEY(ID_estadistica_equipoB) REFERENCES estadisticas_partido_equipo(ID_estadisticas_partido_equipo)
-);
 
 CREATE TABLE incidencia (
     ID_incidencia INT PRIMARY KEY AUTO_INCREMENT,
     ID_partido INT NOT NULL,
     descripcion TEXT NOT NULL,
+    FOREIGN KEY(ID_partido) REFERENCES partido(ID_partido)
+);
+
+CREATE TABLE liga_partido(
+    ID_liga INT NOT NULL,
+    ID_partido INT NOT NULL,
+    PRIMARY KEY(ID_liga, ID_partido),
+    FOREIGN KEY(ID_liga) REFERENCES liga(ID_liga),
     FOREIGN KEY(ID_partido) REFERENCES partido(ID_partido)
 );
 
@@ -158,10 +185,12 @@ CREATE TABLE CP (
 
 CREATE TABLE estadio (
     ID_estadio INT PRIMARY KEY AUTO_INCREMENT,
+    ID_equipo INT NOT NULL,
     nombre VARCHAR(100) NOT NULL,
     aforo_cantidad INT,
     ID_codigo_postal VARCHAR(10),
-    FOREIGN KEY (ID_codigo_postal) REFERENCES CP(ID_codigo_postal)
+    FOREIGN KEY (ID_codigo_postal) REFERENCES CP(ID_codigo_postal),
+    FOREIGN KEY (ID_equipo) REFERENCES equipo(ID_equipo)
 );
 
 CREATE TABLE ascenso(
@@ -216,6 +245,8 @@ CREATE TABLE socio(
     tier VARCHAR(25) NOT NULL,
     ID_persona INT NOT NULL,
     ID_equipo INT NOT NULL,
-    FOREIGN KEY(ID_persona) REFERENCES persona(ID_persona)
+    FOREIGN KEY(ID_persona) REFERENCES persona(ID_persona),
     FOREIGN KEY(ID_equipo) REFERENCES equipo(ID_equipo)
 );
+
+
