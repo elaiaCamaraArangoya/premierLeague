@@ -25,8 +25,16 @@ CREATE TABLE sponsor_liga(
 
 CREATE TABLE equipo(
     ID_equipo INT PRIMARY KEY AUTO_INCREMENT,
-    nombre VARCHAR(50),
+    nombre VARCHAR(50) NOT NULL,
     aficionados_cantidad INT NOT NULL
+);
+
+CREATE TABLE liga_equipo(
+    ID_liga INT NOT NULL,
+    ID_equipo INT NOT NULL,
+    PRIMARY KEY(ID_liga, ID_equipo),
+    FOREIGN KEY(ID_liga) REFERENCES liga(ID_liga),
+    FOREIGN KEY(ID_equipo) REFERENCES equipo(ID_equipo)
 );
 
 CREATE TABLE lesion (
