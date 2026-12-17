@@ -248,5 +248,3 @@ CREATE TABLE socio(
     FOREIGN KEY(ID_persona) REFERENCES persona(ID_persona),
     FOREIGN KEY(ID_equipo) REFERENCES equipo(ID_equipo)
 );
-
-
